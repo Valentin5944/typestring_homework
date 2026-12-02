@@ -14,12 +14,12 @@ export interface AuthHandler {
 	handleRegister: RequestHandler<
 		NoParams,
 		PublicUser | ErrorResponse,
-		Partial<RegisterRequest> | undefined
+		RegisterRequest
 	>;
 	handleLogin: RequestHandler<
 		NoParams,
 		LoginResponse | ErrorResponse,
-		Partial<LoginRequest> | undefined
+		LoginRequest
 	>;
 	handleRefresh: RequestHandler<NoParams, MessageResponse | ErrorResponse>;
 	handleLogout: RequestHandler<NoParams, MessageResponse | ErrorResponse>;
@@ -29,19 +29,8 @@ export interface AuthHandler {
 export function createAuthHandler(authService: AuthService): AuthHandler {
 	return {
 		async handleRegister(req, res) {
-			const { email, password } = req.body ?? {};
-			if (typeof email !== "string" || !email.includes("@")) {
-				res.status(422).json({ error: "Invalid email" });
-				return;
-			}
-			if (typeof password !== "string" || password.trim().length < 6) {
-				res.status(422).json({
-					error: "Password must be at least 6 characters long",
-				});
-				return;
-			}
 			try {
-				const user = await authService.register({ email, password });
+				const user = await authService.register(req.body);
 				res.status(201).json(user);
 			} catch (error) {
 				if (
@@ -58,21 +47,9 @@ export function createAuthHandler(authService: AuthService): AuthHandler {
 			}
 		},
 		async handleLogin(req, res) {
-			const { email, password } = req.body ?? {};
-			if (
-				typeof email !== "string" ||
-				typeof password !== "string" ||
-				!email ||
-				!password
-			) {
-				res.status(422).json({
-					error: "Email and password are required",
-				});
-				return;
-			}
 			try {
 				const { user, accessToken, refreshToken } =
-					await authService.login({ email, password });
+					await authService.login(req.body);
 				setAuthCookies(res, { accessToken, refreshToken });
 				res.status(200).json({
 					message: "Logged in successfully",
