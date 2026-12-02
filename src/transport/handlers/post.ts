@@ -15,7 +15,7 @@ export interface PostHandler {
 	handleCreate: RequestHandler<
 		NoParams,
 		Post | ErrorResponse,
-		Partial<CreatePostRequest> | undefined
+		CreatePostRequest
 	>;
 	handleGetMyPosts: RequestHandler<NoParams, Post[] | ErrorResponse>;
 }
@@ -37,24 +37,8 @@ export function createPostHandler(postService: PostService): PostHandler {
 		},
 
 		async handleCreate(req, res) {
-			const { title, content, category, authorId } = req.body ?? {};
-			if (!title || !content || !category) {
-				res.status(422).json({
-					error: "Title, content and category are required",
-				});
-				return;
-			}
-			if (typeof authorId !== "number" || !Number.isInteger(authorId)) {
-				res.status(422).json({ error: "Number needed" });
-				return;
-			}
 			try {
-				const post = await postService.createPost({
-					title,
-					content,
-					category,
-					authorId,
-				});
+				const post = await postService.createPost(req.body);
 				res.status(201).json(post);
 			} catch (error) {
 				if (
