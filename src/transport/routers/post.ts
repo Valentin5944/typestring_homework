@@ -1,14 +1,16 @@
-import { Router } from "express";
-import type { PostHandler } from "../handlers/handler.types.js";
-import { requireAuth } from "../middlewares/auth.js";
+import { type RequestHandler, Router } from "express";
+import type { PostHandler } from "../handlers/post.js";
 
-export function createPostRouter(postHandler: PostHandler): Router {
-    const postRouter = Router();
+export function createPostRouter(
+	postHandler: PostHandler,
+	requireAuth: RequestHandler,
+): Router {
+	const router = Router();
 
-    postRouter.get("/", postHandler.handleGetAll);
-    postRouter.get("/my", requireAuth, postHandler.handleGetMyPosts);
-    postRouter.get("/:id", postHandler.handleGetById);
-    postRouter.post("/", postHandler.handleCreate);
+	router.get("/", postHandler.handleGetAll);
+	router.get("/my", requireAuth, postHandler.handleGetMyPosts);
+	router.get("/:id", postHandler.handleGetById);
+	router.post("/", postHandler.handleCreate);
 
-    return postRouter;
+	return router;
 }

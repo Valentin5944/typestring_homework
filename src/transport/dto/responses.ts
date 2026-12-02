@@ -1,17 +1,9 @@
-export interface PostResponse {
-    id: number;
-    title: string;
-    content: string;
-    authorId: number;
-    categoryId: number;
-    author: UserResponse;
-    category: CategoryResponse;
+import type { PublicUser } from "../../domain/user/entity.js";
+
+export interface MessageResponse {
+	message: string;
 }
-export interface UserResponse {
-    id: number;
-    email: string;
-}
-export interface CategoryResponse {
-    id: number;
-    name: string;
+
+export interface LoginResponse extends MessageResponse {
+	user: PublicUser;
 }
