@@ -1,41 +1,31 @@
 import type { PostRepository } from "../domain/post/repositories.js";
-import type { CreatePostRequest } from "../transport/dto/requests.js";
 import type { PostService } from "./service.types.js";
-import type { Post } from "../domain/post/entity.js";
 import type { UserRepository } from "../domain/user/repositories.js";
-import { appError } from "./auth.js";
 
+export function createPostService(
+	posts: PostRepository,
+	users: UserRepository,
+): PostService {
+	return {
+		getAll: (category, take) => posts.getAll(category, take),
+		getById: (id) => posts.getById(id),
+		getByAuthorId: (authorId) => posts.getByAuthorId(authorId),
 
-export function createPostService(postRepository: PostRepository, userRepository: UserRepository): PostService {
-    const getAll = async (category: string | undefined, take: string | undefined): Promise<Post[]> => {
-        return await postRepository.getAll(category, take);
-    };
-
-    const getById = async (id: string): Promise<Post | null> => {
-        return await postRepository.getById(id);
-    };
-
-    const createPost = async (newPost: CreatePostRequest): Promise<Post> => {
-        const author = await userRepository.findById(newPost.authorId);
-        if (!author) {
-            throw appError(404, "Author not found");
-        }
-
-        const category = await postRepository.findCategoryByName(newPost.category);
-        if (!category) {
-            throw appError(404, `Category not found`);
-        }
-
-        return await postRepository.addPost({
-            title: newPost.title,
-            content: newPost.content,
-            authorId: author.id,
-            categoryId: category.id
-        });
-    };
-    const getByAuthorId = async (authorId: number): Promise<Post[]> => {
-    return await postRepository.getByAuthorId(authorId);
-    };
-
-    return { getAll, getById, createPost, getByAuthorId };
+		async createPost(data) {
+			const author = await users.findById(data.authorId);
+			if (!author) {
+				throw new Error("AUTHOR_NOT_FOUND");
+			}
+			const category = await posts.findCategoryByName(data.category);
+			if (!category) {
+				throw new Error("CATEGORY_NOT_FOUND");
+			}
+			return posts.addPost({
+				title: data.title,
+				content: data.content,
+				authorId: author.id,
+				categoryId: category.id,
+			});
+		},
+	};
 }
